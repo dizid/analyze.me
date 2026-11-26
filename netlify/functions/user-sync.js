@@ -7,10 +7,10 @@ import { getCorsHeaders, handlePreflight } from './utils/cors.js'
  * Syncs user data from Google to database (called on first login).
  */
 export const handler = async (event) => {
-  if (event.httpMethod === 'OPTIONS') return handlePreflight()
+  if (event.httpMethod === 'OPTIONS') return handlePreflight(event)
 
   if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, headers: getCorsHeaders(), body: 'Method not allowed' }
+    return { statusCode: 405, headers: getCorsHeaders(event), body: 'Method not allowed' }
   }
 
   const userId = await getUserIdFromHeaders(event.headers)
@@ -42,13 +42,13 @@ export const handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: { 'Content-Type': 'application/json', ...getCorsHeaders() },
+      headers: { 'Content-Type': 'application/json', ...getCorsHeaders(event) },
       body: JSON.stringify({ ok: true }),
     }
   } catch (err) {
     return {
       statusCode: 500,
-      headers: { 'Content-Type': 'application/json', ...getCorsHeaders() },
+      headers: { 'Content-Type': 'application/json', ...getCorsHeaders(event) },
       body: JSON.stringify({ error: 'Internal server error' }),
     }
   }

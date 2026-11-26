@@ -10,7 +10,7 @@ import { getCorsHeaders, handlePreflight } from './utils/cors.js'
  * DELETE /api/journal?id=N    - Delete entry
  */
 export const handler = async (event) => {
-  if (event.httpMethod === 'OPTIONS') return handlePreflight()
+  if (event.httpMethod === 'OPTIONS') return handlePreflight(event)
 
   const userId = await getUserIdFromHeaders(event.headers)
   if (!userId) return unauthorized()
@@ -108,7 +108,7 @@ export const handler = async (event) => {
 function json(statusCode, data) {
   return {
     statusCode,
-    headers: { 'Content-Type': 'application/json', ...getCorsHeaders() },
+    headers: { 'Content-Type': 'application/json', ...getCorsHeaders(event) },
     body: JSON.stringify(data),
   }
 }

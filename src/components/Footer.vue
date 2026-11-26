@@ -17,7 +17,7 @@
         </router-link>
       </p>
       <p class="text-xs text-gray-500 mt-2 font-mono">
-        &copy; {{ currentYear }} Analyze.me. All rights reserved.
+        &copy; {{ currentYear }} Read My Mind. All rights reserved.
       </p>
     </div>
   </footer>

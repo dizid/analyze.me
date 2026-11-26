@@ -11,7 +11,7 @@
 
       <!-- Wordmark -->
       <p class="mb-8 text-sm tracking-[0.4em] uppercase text-cyberpunk-pink font-bold opacity-80">
-        analyze.me
+        Read My Mind
       </p>
 
       <!-- Main headline -->

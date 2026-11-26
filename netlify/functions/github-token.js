@@ -1,10 +1,11 @@
+import { corsOrigin } from './utils/cors.js'
 // Netlify function to exchange GitHub OAuth code for access token
 // This keeps the client secret secure on the server side
 
 export async function handler(event) {
   // CORS headers
   const headers = {
-    'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGIN || 'http://localhost:3000',
+    'Access-Control-Allow-Origin': corsOrigin(event),
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
     'Content-Type': 'application/json',

@@ -111,7 +111,7 @@ describe('AuthView', () => {
 
     const backLink = wrapper.find('a[href="/"]')
     expect(backLink.exists()).toBe(true)
-    expect(backLink.text()).toContain('Back to Analyze.me')
+    expect(backLink.text()).toContain('Back to Read My Mind')
   })
 
   it('has terms and privacy links', async () => {

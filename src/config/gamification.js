@@ -444,7 +444,7 @@ export const ACHIEVEMENTS = {
   first_day: {
     id: 'first_day',
     name: 'Day One',
-    description: 'Welcome to analyze.me!',
+    description: 'Welcome to Read My Mind!',
     icon: '🎮',
     xp: 50,
     rarity: 'common',

@@ -58,10 +58,10 @@ const ALLOWED_MODELS = ['claude-sonnet-4-20250514', 'claude-haiku-4-5-20251001']
 const ALLOWED_OUTPUT_LENGTHS = ['summary', 'middle', 'long']
 
 export const handler = async (event, context) => {
-  const headers = getCorsHeaders()
+  const headers = getCorsHeaders(event)
 
   // Handle preflight
-  if (event.httpMethod === 'OPTIONS') return handlePreflight()
+  if (event.httpMethod === 'OPTIONS') return handlePreflight(event)
 
   // Only allow POST
   if (event.httpMethod !== 'POST') {

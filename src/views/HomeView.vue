@@ -136,7 +136,7 @@
           >
             <!-- Title -->
             <h2 class="text-2xl font-bold text-cyberpunk-cyan mb-2 text-center tracking-wider">
-              WELCOME TO ANALYZE.ME
+              WELCOME TO READ MY MIND
             </h2>
             <p class="text-gray-400 text-sm text-center mb-8 font-mono">
               Your personal AI-powered self-analysis dashboard

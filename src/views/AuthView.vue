@@ -4,7 +4,7 @@
       <!-- Back to landing -->
       <div class="text-center mb-8">
         <router-link to="/" class="text-cyberpunk-cyan hover:text-cyberpunk-pink transition-colors text-sm">
-          &larr; Back to Analyze.me
+          &larr; Back to Read My Mind
         </router-link>
       </div>
 
