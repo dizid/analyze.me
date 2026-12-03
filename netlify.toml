@@ -12,6 +12,33 @@
   targetPort = 3000
   port = 9999
 
+# Old domain readmymind.me (alias, expires 2026-12-09): 301 every request to the
+# primary host. Must stay ABOVE the SPA catch-all; force = true so the alias
+# does not keep serving the app with 200.
+[[redirects]]
+  from = "https://readmymind.me/*"
+  to = "https://readmymind.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://readmymind.me/*"
+  to = "https://readmymind.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.readmymind.me/*"
+  to = "https://readmymind.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.readmymind.me/*"
+  to = "https://readmymind.dizid.com/:splat"
+  status = 301
+  force = true
+
 # SPA catch-all for client-side routing (Netlify serves functions natively)
 [[redirects]]
   from = "/*"
