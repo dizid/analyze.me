@@ -15,6 +15,13 @@ export const handler = async (event) => {
   const userId = await getUserIdFromHeaders(event.headers)
   if (!userId) return unauthorized()
 
+  // Response helper: defined here because the CORS headers depend on the request
+  const json = (statusCode, data) => ({
+    statusCode,
+    headers: { 'Content-Type': 'application/json', ...getCorsHeaders(event) },
+    body: JSON.stringify(data),
+  })
+
   const sql = getDb()
   const params = event.queryStringParameters || {}
 
@@ -102,13 +109,5 @@ export const handler = async (event) => {
     }
   } catch (err) {
     return json(500, { error: 'Internal server error' })
-  }
-}
-
-function json(statusCode, data) {
-  return {
-    statusCode,
-    headers: { 'Content-Type': 'application/json', ...getCorsHeaders(event) },
-    body: JSON.stringify(data),
   }
 }

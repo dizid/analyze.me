@@ -50,6 +50,7 @@ export function useAnalysis() {
           promptUsed: prompt,
           model: options.model || 'claude-sonnet-4-20250514',
           usage: response.data.usage,
+          demo: response.data.demo === true,
         }
 
         isAnalyzing.value = false

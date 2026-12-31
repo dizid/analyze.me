@@ -7,7 +7,7 @@ export default defineConfig({
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
     // Test against production by default; override with BASE_URL env var
-    baseURL: process.env.BASE_URL || 'https://readmymind.me',
+    baseURL: process.env.BASE_URL || 'https://readmymind.dizid.com',
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
     // Mobile-first viewport (CEO uses phone primarily)

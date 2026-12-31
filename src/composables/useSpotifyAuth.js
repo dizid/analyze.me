@@ -90,7 +90,7 @@ export function useSpotifyAuth() {
       const handleMessage = async (event) => {
         if (event.origin !== window.location.origin) return
 
-        if (event.data.type === 'spotify-callback') {
+        if (event.data.type === 'spotify-oauth-callback') {
           clearInterval(checkClosed)
           window.removeEventListener('message', handleMessage)
           popup.close()

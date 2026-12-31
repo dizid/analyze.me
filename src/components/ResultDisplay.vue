@@ -9,7 +9,11 @@
       <!-- Metadata -->
       <div class="flex items-center justify-between text-xs text-gray-400 pb-3 border-b border-gray-700">
         <span>{{ formatDate(result.timestamp) }}</span>
-        <span>Model: {{ result.model }}</span>
+        <span v-if="!result.demo">Model: {{ result.model }}</span>
+      </div>
+
+      <div v-if="result.demo" role="note" class="p-3 border border-cyberpunk-pink rounded text-sm text-white">
+        Demo mode: this is a sample result. Your text was not analyzed by AI.
       </div>
 
       <!-- Rendered Content -->
@@ -141,6 +145,12 @@ const downloadFile = (content, filename, mimeType) => {
   URL.revokeObjectURL(url)
 }
 
+// Exported files must not present a demo sample as a model's analysis
+const sourceLine = (modelLabel) =>
+  props.result.demo
+    ? 'Demo mode: sample result, not an AI analysis of your text.'
+    : `${modelLabel}${props.result.model}`
+
 const downloadMarkdown = () => {
   if (!props.result?.content) return
 
@@ -148,7 +158,7 @@ const downloadMarkdown = () => {
   const filename = `claude-analysis-${timestamp}.md`
 
   // Add metadata header to markdown
-  const header = `# Claude AI Analysis\n\n**Date:** ${formatDate(props.result.timestamp)}\n**Model:** ${props.result.model}\n\n---\n\n`
+  const header = `# Claude AI Analysis\n\n**Date:** ${formatDate(props.result.timestamp)}\n${sourceLine('**Model:** ')}\n\n---\n\n`
   const content = header + props.result.content
 
   downloadFile(content, filename, 'text/markdown')
@@ -162,7 +172,7 @@ const downloadText = () => {
   const filename = `claude-analysis-${timestamp}.txt`
 
   // Add metadata header
-  const header = `CLAUDE AI ANALYSIS\n${'='.repeat(50)}\nDate: ${formatDate(props.result.timestamp)}\nModel: ${props.result.model}\n${'='.repeat(50)}\n\n`
+  const header = `CLAUDE AI ANALYSIS\n${'='.repeat(50)}\nDate: ${formatDate(props.result.timestamp)}\n${sourceLine('Model: ')}\n${'='.repeat(50)}\n\n`
   const content = header + props.result.content
 
   downloadFile(content, filename, 'text/plain')

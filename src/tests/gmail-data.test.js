@@ -99,7 +99,7 @@ describe('useGmailData', () => {
       })
 
       const { fetchEmails } = useGmailData()
-      await expect(fetchEmails('bad-token')).rejects.toThrow('Gmail API error: 403')
+      await expect(fetchEmails('bad-token')).rejects.toThrow('Gmail access denied')
     })
 
     it('should handle missing messages field', async () => {
