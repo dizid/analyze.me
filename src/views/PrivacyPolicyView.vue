@@ -60,8 +60,8 @@
             <h2 class="text-2xl font-bold text-cyberpunk-lime mb-3">6. Contact</h2>
             <p class="text-gray-300">
               For privacy questions, please contact us at:
-              <a href="mailto:privacy@example.com" class="text-cyberpunk-cyan hover:text-cyberpunk-pink transition-colors">
-                privacy@example.com
+              <a href="mailto:marc@dizid.com" class="text-cyberpunk-cyan hover:text-cyberpunk-pink transition-colors">
+                marc@dizid.com
               </a>
             </p>
           </section>

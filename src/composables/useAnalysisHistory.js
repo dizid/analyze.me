@@ -49,6 +49,7 @@ export function useAnalysisHistory() {
       promptUsed: analysisResult.promptUsed,
       content: analysisResult.content,
       model: analysisResult.model,
+      demo: analysisResult.demo,
     }
 
     // Add to beginning of array

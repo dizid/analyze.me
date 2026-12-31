@@ -38,7 +38,7 @@
       </div>
 
       <!-- Scroll indicator -->
-      <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
+      <div class="hidden sm:flex absolute bottom-10 left-1/2 -translate-x-1/2 flex-col items-center gap-2 opacity-40">
         <span class="text-xs tracking-widest uppercase text-cyberpunk-cyan">Scroll</span>
         <div class="w-px h-12 bg-gradient-to-b from-cyberpunk-cyan to-transparent"></div>
       </div>

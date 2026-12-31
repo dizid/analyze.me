@@ -160,6 +160,8 @@ export const handler = async (event, context) => {
         body: JSON.stringify({
           analysis: getMockAnalysis(output_length),
           usage: { input_tokens: 0, output_tokens: 0 },
+          // Lets the UI say this is a canned sample, not an analysis of the user's text
+          demo: true,
         }),
       }
     }

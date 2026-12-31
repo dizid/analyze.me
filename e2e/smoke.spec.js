@@ -151,7 +151,7 @@ test.describe('API Functions', () => {
     const response = await request.fetch('/.netlify/functions/user-sync', {
       method: 'OPTIONS',
       headers: {
-        'Origin': 'https://readmymind.me',
+        'Origin': 'https://readmymind.dizid.com',
         'Access-Control-Request-Method': 'POST',
         'Access-Control-Request-Headers': 'Content-Type, Authorization',
       },
@@ -164,7 +164,7 @@ test.describe('API Functions', () => {
     const response = await request.fetch('/.netlify/functions/analyze', {
       method: 'OPTIONS',
       headers: {
-        'Origin': 'https://readmymind.me',
+        'Origin': 'https://readmymind.dizid.com',
         'Access-Control-Request-Method': 'POST',
         'Access-Control-Request-Headers': 'Content-Type, Authorization',
       },

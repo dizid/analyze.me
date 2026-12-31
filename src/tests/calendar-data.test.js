@@ -151,7 +151,7 @@ describe('useCalendarData', () => {
       })
 
       const { fetchEvents } = useCalendarData()
-      await expect(fetchEvents('bad-token')).rejects.toThrow('Calendar API error: 401')
+      await expect(fetchEvents('bad-token')).rejects.toThrow('Calendar session expired')
     })
   })
 

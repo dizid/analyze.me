@@ -86,7 +86,7 @@ describe('Analyze Netlify Function', () => {
       const result = await handler({ httpMethod: 'OPTIONS', headers: {} })
       expect(result.statusCode).toBe(200)
       expect(result.headers['Access-Control-Allow-Origin']).toBe('http://localhost:3000')
-      expect(result.headers['Access-Control-Allow-Methods']).toBe('POST, OPTIONS')
+      expect(result.headers['Access-Control-Allow-Methods']).toBe('GET, POST, PUT, DELETE, OPTIONS')
     })
 
     it('should reject non-POST methods with 405', async () => {
@@ -401,6 +401,7 @@ describe('Analyze Netlify Function', () => {
       expect(typeof body.analysis).toBe('string')
       expect(body.analysis.length).toBeGreaterThan(0)
       expect(body.usage).toEqual({ input_tokens: 0, output_tokens: 0 })
+      expect(body.demo).toBe(true)
     })
 
     it('should work in demo mode even without ANTHROPIC_API_KEY configured', async () => {

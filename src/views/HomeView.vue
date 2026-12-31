@@ -3,7 +3,7 @@
     <!-- Header -->
     <header class="mb-8 text-center relative">
       <!-- Top Bar: Profile & Navigation -->
-      <div class="flex justify-between items-start mb-4">
+      <div class="flex flex-wrap justify-between items-start gap-2 mb-4">
         <!-- Profile Button -->
         <button
           class="neon-button px-4 py-2 text-sm border-cyberpunk-cyan text-cyberpunk-cyan hover:shadow-[var(--shadow-neon-cyan)]"
@@ -13,7 +13,7 @@
         </button>
 
         <!-- Right Side Navigation -->
-        <div class="flex gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <!-- Journal Button -->
           <button
             class="neon-button px-4 py-2 text-sm border-cyberpunk-lime text-cyberpunk-lime hover:shadow-[var(--shadow-neon-lime)]"
@@ -108,7 +108,6 @@
     <ErrorDialog
       :visible="showError"
       :message="errorMessage"
-      :on-retry="errorRetryAction"
       @close="showError = false"
     />
 
@@ -127,9 +126,11 @@
       <Transition name="fade">
         <div
           v-if="showOnboarding"
-          class="fixed inset-0 z-50 flex items-center justify-center p-4"
+          class="fixed inset-0 z-50 overflow-y-auto"
           style="background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);"
         >
+          <!-- min-h-full wrapper keeps the card centred and lets short screens scroll to the button -->
+          <div class="min-h-full flex items-center justify-center p-4">
           <div
             class="w-full max-w-lg border border-cyberpunk-cyan rounded-lg p-8"
             style="background: #0d0d1a;"
@@ -186,6 +187,7 @@
             </div>
           </div>
         </div>
+        </div>
       </Transition>
     </Teleport>
   </div>
@@ -233,7 +235,6 @@ const activeDataSource = ref(null)
 const analysisResult = ref(null)
 const showError = ref(false)
 const errorMessage = ref('')
-const errorRetryAction = ref(null)
 
 // Gamification state
 const showAchievementModal = ref(false)
@@ -336,14 +337,6 @@ const handleAnalysisError = (error) => {
   errorMessage.value = errorInfo.message
   showError.value = true
 
-  if (errorInfo.retryable) {
-    errorRetryAction.value = () => {
-      // Retry logic would go here
-      console.log('Retrying...')
-    }
-  } else {
-    errorRetryAction.value = null
-  }
 }
 
 const loadHistoryItem = (item) => {
@@ -352,6 +345,7 @@ const loadHistoryItem = (item) => {
     timestamp: item.timestamp,
     promptUsed: item.promptUsed,
     model: item.model,
+    demo: item.demo,
   }
 }
 
