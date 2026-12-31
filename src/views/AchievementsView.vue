@@ -10,7 +10,7 @@
       </button>
 
       <div class="text-center">
-        <h1 class="text-4xl md:text-5xl font-bold mb-2">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-2">
           <span class="text-cyberpunk-pink">🏆</span>
           <span class="text-cyberpunk-cyan"> ACHIEVEMENTS</span>
         </h1>

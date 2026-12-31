@@ -58,6 +58,9 @@ const {
 
 <style scoped>
 .gamification-bar {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
   display: flex;
   align-items: center;
   gap: 16px;
