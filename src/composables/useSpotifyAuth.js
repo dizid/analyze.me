@@ -56,6 +56,10 @@ export function useSpotifyAuth() {
     // Store verifier for later
     localStorage.setItem('spotify-code-verifier', codeVerifier)
 
+    // CSRF protection: the callback must return the same state we sent
+    const state = generateRandomString(16)
+    sessionStorage.setItem('spotify_oauth_state', state)
+
     const params = new URLSearchParams({
       client_id: SPOTIFY_CONFIG.clientId,
       response_type: 'code',
@@ -63,7 +67,7 @@ export function useSpotifyAuth() {
       scope: SPOTIFY_CONFIG.scopes,
       code_challenge_method: 'S256',
       code_challenge: codeChallenge,
-      state: generateRandomString(16),
+      state,
     })
 
     // Open popup for auth
@@ -95,7 +99,12 @@ export function useSpotifyAuth() {
           window.removeEventListener('message', handleMessage)
           popup.close()
 
-          if (event.data.code) {
+          const savedState = sessionStorage.getItem('spotify_oauth_state')
+          sessionStorage.removeItem('spotify_oauth_state')
+
+          if (event.data.code && event.data.state !== savedState) {
+            reject(new Error('State mismatch - possible CSRF attack'))
+          } else if (event.data.code) {
             try {
               await exchangeCodeForToken(event.data.code)
               resolve(true)
