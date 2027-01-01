@@ -134,7 +134,7 @@ test.describe('API Functions', () => {
   })
 
   test('analyze returns 401 without auth (not 500)', async ({ request }) => {
-    const response = await request.post('/.netlify/functions/analyze', {
+    const response = await request.post('/api/analyze', {
       data: { content: 'test', prompt: 'test' },
     })
     // Should be 401 Unauthorized, NOT 500 Internal Server Error
@@ -161,7 +161,7 @@ test.describe('API Functions', () => {
   })
 
   test('analyze OPTIONS returns CORS headers', async ({ request }) => {
-    const response = await request.fetch('/.netlify/functions/analyze', {
+    const response = await request.fetch('/api/analyze', {
       method: 'OPTIONS',
       headers: {
         'Origin': 'https://readmymind.dizid.com',

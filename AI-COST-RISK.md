@@ -5,6 +5,13 @@
 **Status:** Disabled — 1 endpoint (`netlify/functions/analyze.js`), default-on demo mode
 **Risk level (scanner flag):** Critical 40 — "no authentication on Anthropic-calling function"
 
+## Limits on the endpoint (2027-01-01, T-1257)
+
+- `POST /api/analyze` (`netlify/functions/analyze.mjs`): signed-in Google users only, 10 requests per minute per IP (enforced by Netlify).
+- With live AI on: 20 analyses per user and 200 in total per UTC day (`utils/daily-limit.js`, stored in `usage_tracking`). If the count cannot be read or written, no AI call is made.
+- The handler is now `netlify/functions/utils/analyze-handler.js`; paths to `analyze.js` below are historical.
+- Before setting `DEMO_MODE=false`: check that `users` and `usage_tracking` exist in the live database, and that the model IDs in the handler are still served.
+
 ## Resolution
 
 The escalation gate from the 2026-06-19 audit (below) was never closed by running the

@@ -16,7 +16,9 @@ function getClient() {
  */
 export async function getUserIdFromHeaders(headers) {
   const authHeader = headers.authorization || headers.Authorization
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  // Without a client ID, verifyIdToken would skip the audience check and
+  // accept tokens issued to any other app
+  if (!GOOGLE_CLIENT_ID || !authHeader || !authHeader.startsWith('Bearer ')) {
     return null
   }
 

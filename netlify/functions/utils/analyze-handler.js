@@ -1,6 +1,7 @@
 import axios from 'axios'
-import { getUserIdFromHeaders, unauthorized } from './utils/auth.js'
-import { getCorsHeaders, handlePreflight } from './utils/cors.js'
+import { getUserIdFromHeaders, unauthorized } from './auth.js'
+import { getCorsHeaders, handlePreflight } from './cors.js'
+import { takeDailyAllowance } from './daily-limit.js'
 
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages'
 const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY
@@ -33,7 +34,7 @@ Looking across what you shared, the overall pattern is more consistent than it m
 const getMockAnalysis = (outputLength) =>
   outputLength === 'summary' ? MOCK_ANALYSIS_SUMMARY : MOCK_ANALYSIS_STRUCTURED
 
-// Simple in-memory rate limiting (for production, use Redis or similar)
+// Per-instance backstop; the shared limit is the rateLimit config in ../analyze.mjs
 const requestCounts = new Map()
 const RATE_LIMIT = 10 // requests per minute
 const RATE_WINDOW = 60000 // 1 minute in milliseconds
@@ -56,6 +57,19 @@ const checkRateLimit = (identifier) => {
 
 const ALLOWED_MODELS = ['claude-sonnet-4-20250514', 'claude-haiku-4-5-20251001']
 const ALLOWED_OUTPUT_LENGTHS = ['summary', 'middle', 'long']
+const MAX_CONTENT_LENGTH = 50000
+const MAX_PROMPT_LENGTH = 5000
+const MAX_OUTPUT_TOKENS = 4096
+const DEFAULT_OUTPUT_TOKENS = 400
+
+const parseBody = (body) => {
+  try {
+    const parsed = JSON.parse(body)
+    return parsed && typeof parsed === 'object' ? parsed : null
+  } catch {
+    return null
+  }
+}
 
 export const handler = async (event, context) => {
   const headers = getCorsHeaders(event)
@@ -74,7 +88,8 @@ export const handler = async (event, context) => {
 
   try {
     // Rate limiting by IP
-    const clientIp = event.headers['x-forwarded-for'] || event.headers['client-ip'] || 'unknown'
+    // Not x-forwarded-for: the visitor controls that header
+    const clientIp = event.headers['x-nf-client-connection-ip'] || event.headers['client-ip'] || 'unknown'
 
     if (!checkRateLimit(clientIp)) {
       return {
@@ -91,7 +106,15 @@ export const handler = async (event, context) => {
     if (!userId) return { ...unauthorized(), headers }
 
     // Parse request
-    const { content, prompt, model = 'claude-haiku-4-5-20251001', temperature = 0.7, max_tokens = 400, output_length = 'middle' } = JSON.parse(event.body)
+    const request = parseBody(event.body)
+    if (!request) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: 'Invalid JSON body' }),
+      }
+    }
+    const { content, prompt, model = 'claude-haiku-4-5-20251001', temperature = 0.7, max_tokens = DEFAULT_OUTPUT_TOKENS, output_length = 'middle' } = request
 
     // Input validation
     if (!ALLOWED_MODELS.includes(model)) {
@@ -110,8 +133,10 @@ export const handler = async (event, context) => {
       }
     }
 
-    const safeTemperature = Math.max(0, Math.min(1, temperature))
-    const safeMaxTokens = Math.min(max_tokens, 4096)
+    const safeTemperature = Number.isFinite(temperature) ? Math.max(0, Math.min(1, temperature)) : 0.7
+    const safeMaxTokens = Number.isInteger(max_tokens) && max_tokens > 0
+      ? Math.min(max_tokens, MAX_OUTPUT_TOKENS)
+      : DEFAULT_OUTPUT_TOKENS
 
     // Length-specific instructions
     const lengthInstructions = {
@@ -123,7 +148,7 @@ export const handler = async (event, context) => {
     // Structured format for middle and long outputs only
     const structuredFormat = output_length !== 'summary' ? `\n\nStructure your response with these markdown sections:\n## Key Takeaways\nList the 3 most important insights as bullet points.\n\n## Analysis\nYour detailed analysis.\n\n## Action Steps\nList 2-4 specific, actionable recommendations.` : ''
 
-    if (!content || !prompt) {
+    if (!content || !prompt || typeof content !== 'string' || typeof prompt !== 'string') {
       return {
         statusCode: 400,
         headers,
@@ -131,12 +156,20 @@ export const handler = async (event, context) => {
       }
     }
 
-    // Validate content length (max ~50k chars for safety)
-    if (content.length > 50000) {
+    // Both parts are sent to the model, so both are capped
+    if (content.length > MAX_CONTENT_LENGTH) {
       return {
         statusCode: 400,
         headers,
         body: JSON.stringify({ error: 'Document content too large (max 50,000 characters)' }),
+      }
+    }
+
+    if (prompt.length > MAX_PROMPT_LENGTH) {
+      return {
+        statusCode: 400,
+        headers,
+        body: JSON.stringify({ error: 'Prompt too long (max 5,000 characters)' }),
       }
     }
 
@@ -167,6 +200,26 @@ export const handler = async (event, context) => {
     }
 
     // --- Live implementation below, unreachable while DEMO_MODE=true ---
+    // Persistent daily ceiling. Fails closed: no count, no paid call.
+    let withinDailyLimit
+    try {
+      withinDailyLimit = await takeDailyAllowance(userId)
+    } catch (limitError) {
+      console.error('Daily limit check failed:', limitError.message)
+      return {
+        statusCode: 503,
+        headers,
+        body: JSON.stringify({ error: 'AI analysis is temporarily unavailable. Please try again later.' }),
+      }
+    }
+    if (!withinDailyLimit) {
+      return {
+        statusCode: 429,
+        headers,
+        body: JSON.stringify({ error: 'Daily analysis limit reached. Please try again tomorrow.' }),
+      }
+    }
+
     // Call Claude API
     const response = await axios.post(
       CLAUDE_API_URL,
@@ -221,7 +274,7 @@ export const handler = async (event, context) => {
       errorMessage = 'Request timeout'
     } else {
       // Catch-all for unexpected errors (import failures, JSON parse, etc.)
-      errorMessage = error.message || 'Unknown error'
+      // Details stay in the function log, not in the response
       console.error('Unexpected error:', error)
     }
 
