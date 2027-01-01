@@ -48,12 +48,15 @@
 [functions]
   node_bundler = "esbuild"
 
+# The sha256 values in the script policy are the three inline scripts (index.html and
+# the two OAuth callback pages). Editing one of them needs a new hash;
+# src/tests/security.test.js fails when they are out of step.
 [[headers]]
   for = "/*"
   [headers.values]
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://accounts.google.com https://api.github.com https://api.spotify.com https://accounts.spotify.com https://www.googleapis.com https://gmail.googleapis.com https://oauth2.googleapis.com https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://docs.googleapis.com; frame-src https://accounts.google.com https://docs.google.com; img-src 'self' data: https:; font-src 'self' data:; worker-src 'self' blob:"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-yGptgn/z9Z/M2Doo/38pJIROwDxN2vf3lu/qdqKacXo=' 'sha256-3btvfHpz3SApMAb4mOebg/xwIHKF1jzTBnUIHMBIR/c=' 'sha256-eQoFO6IXrA7EoKHG0HVavxmlt+gl0s20tFRuWXdeB6k=' https://accounts.google.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://accounts.google.com https://api.github.com https://api.spotify.com https://accounts.spotify.com https://www.googleapis.com https://gmail.googleapis.com https://oauth2.googleapis.com https://www.google.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://docs.googleapis.com; frame-src https://accounts.google.com https://docs.google.com; img-src 'self' data: https:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     Strict-Transport-Security = "max-age=31536000; includeSubDomains"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"

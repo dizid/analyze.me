@@ -2,8 +2,8 @@ import { ref, computed } from 'vue'
 import axios from 'axios'
 import { useAuth } from './useAuth'
 
-// Use relative URL - works in production and with Vite proxy in development
-const FUNCTIONS_URL = import.meta.env.VITE_NETLIFY_FUNCTIONS_URL || '/.netlify/functions'
+// Rate-limited function path, see netlify/functions/analyze.mjs
+const ANALYZE_URL = '/api/analyze'
 
 // Helper for delay
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms))
@@ -26,7 +26,7 @@ export function useAnalysis() {
       try {
         const token = getIdToken()
         const response = await axios.post(
-        `${FUNCTIONS_URL}/analyze`,
+        ANALYZE_URL,
         {
           content: documentContent,
           prompt: prompt,
@@ -74,7 +74,8 @@ export function useAnalysis() {
     if (lastError.code === 'ECONNABORTED') {
       error.value = 'Analysis timed out. Please try again.'
     } else if (lastError.response?.status === 429) {
-      error.value = 'Rate limit exceeded. Please wait a moment and try again.'
+      // The daily limit sends its own message; the platform rate limit does not
+      error.value = lastError.response.data?.error || 'Rate limit exceeded. Please wait a moment and try again.'
     } else if (lastError.response?.status === 401) {
       error.value = 'Session expired. Please sign in again to continue.'
     } else if (lastError.response?.data?.error) {

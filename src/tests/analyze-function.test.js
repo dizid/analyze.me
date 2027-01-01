@@ -9,6 +9,7 @@ vi.mock('axios', () => ({
 
 // Mock auth - default to authenticated
 const mockGetUserId = vi.fn()
+const mockAllowance = vi.fn()
 vi.mock('../../netlify/functions/utils/auth.js', () => ({
   getUserIdFromHeaders: (...args) => mockGetUserId(...args),
   unauthorized: vi.fn(() => ({
@@ -50,8 +51,13 @@ describe('Analyze Netlify Function', () => {
       })),
     }))
 
+    mockAllowance.mockResolvedValue(true)
+    vi.doMock('../../netlify/functions/utils/daily-limit.js', () => ({
+      takeDailyAllowance: (...args) => mockAllowance(...args),
+    }))
+
     // Re-import to get fresh module with clean rate limit state
-    const mod = await import('../../netlify/functions/analyze.js')
+    const mod = await import('../../netlify/functions/utils/analyze-handler.js')
     handler = mod.handler
   })
 
@@ -263,7 +269,7 @@ describe('Analyze Netlify Function', () => {
       vi.resetModules()
       delete process.env.ANTHROPIC_API_KEY
 
-      const mod = await import('../../netlify/functions/analyze.js')
+      const mod = await import('../../netlify/functions/utils/analyze-handler.js')
       const event = makeEvent({ _event: { headers: { 'x-forwarded-for': '10.0.0.8' } } })
       const result = await mod.handler(event)
       expect(result.statusCode).toBe(500)
@@ -391,7 +397,7 @@ describe('Analyze Netlify Function', () => {
       vi.resetModules()
       delete process.env.DEMO_MODE
 
-      const mod = await import('../../netlify/functions/analyze.js')
+      const mod = await import('../../netlify/functions/utils/analyze-handler.js')
       const event = makeEvent({ _event: { headers: { 'x-forwarded-for': '10.0.0.30' } } })
       const result = await mod.handler(event)
       const body = JSON.parse(result.body)
@@ -409,7 +415,7 @@ describe('Analyze Netlify Function', () => {
       delete process.env.ANTHROPIC_API_KEY
       delete process.env.DEMO_MODE
 
-      const mod = await import('../../netlify/functions/analyze.js')
+      const mod = await import('../../netlify/functions/utils/analyze-handler.js')
       const event = makeEvent({ _event: { headers: { 'x-forwarded-for': '10.0.0.31' } } })
       const result = await mod.handler(event)
 
@@ -482,12 +488,12 @@ describe('Analyze Netlify Function', () => {
       // Exhaust rate limit for IP1
       const ip1 = '192.168.2.1'
       for (let i = 0; i < 10; i++) {
-        await handler(makeEvent({ _event: { headers: { 'x-forwarded-for': ip1 } } }))
+        await handler(makeEvent({ _event: { headers: { 'x-nf-client-connection-ip': ip1 } } }))
       }
 
       // IP2 should still work
       const ip2 = '192.168.2.2'
-      const result = await handler(makeEvent({ _event: { headers: { 'x-forwarded-for': ip2 } } }))
+      const result = await handler(makeEvent({ _event: { headers: { 'x-nf-client-connection-ip': ip2 } } }))
       expect(result.statusCode).toBe(200)
     })
   })
